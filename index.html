@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f7f0e5" />
+  <meta name="description" content="A golden, romantic wedding invitation celebrating Abhishek and Bhawna, 15–16 February 2027." />
+  <title>Abhishek & Bhawna | A Golden Wedding</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=25" />
+</head>
+<body class="gate-locked">
+  <div id="gateIntro" class="gate-intro" role="dialog" aria-modal="true" aria-label="Open the wedding invitation">
+    <div class="gate-stage">
+      <video id="gateVideo" muted playsinline preload="auto" poster="assets/gate-closed.jpg">
+        <source src="assets/Ganeshji.mp4" type="video/mp4">
+      </video>
+      <button id="gateOpen" class="gate-open" type="button" autofocus>
+        <span class="gate-open-kicker">॥ शुभ विवाह ॥</span>
+        <strong>खम्मा घणी</strong>
+        <span class="gate-open-hint">Tap to open the gate</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="petal-layer" aria-hidden="true"></div>
+  <div class="music-pill" aria-label="Background music controls">
+    <button id="musicToggle" class="music-button" type="button" aria-label="Play background music">
+      <span class="music-icon">♫</span><span id="musicLabel">Play music</span>
+    </button>
+    <audio id="weddingMusic" loop preload="auto">
+      <source src="assets/tumhi-dekho-na-from-20s.m4a" type="audio/mp4">
+    </audio>
+  </div>
+
+  <section class="logo-page" id="logo" aria-label="Abhishek and Bhawna">
+    <div class="logo-stage">
+      <img src="assets/Logo.jpg" alt="Abhishek and Bhawna">
+    </div>
+  </section>
+
+  <header class="hero" id="home">
+    <div class="hero-stage">
+      <video class="hero-film" autoplay muted loop playsinline poster="assets/first-page.jpg">
+        <source src="assets/1st page .mp4" type="video/mp4">
+      </video>
+      <div class="hero-content reveal">
+        <p class="eyebrow"><span></span> WITH THE BLESSINGS OF OUR FAMILIES <span></span></p>
+        <div class="ornament"><i></i> ❧ <i></i></div>
+        <p class="hero-subtitle">Two hearts. One beautiful beginning.</p>
+        <p class="hero-date">15 — 16 FEBRUARY 2027</p>
+        <p class="hero-bottom">A CELEBRATION OF LOVE · FAMILY · FOREVER</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="parents" id="invitation">
+      <div class="parents-stage">
+        <img class="parents-art" src="assets/Parents details.jpeg" alt="">
+        <div class="parents-content">
+          <p class="parents-kicker">A new chapter begins</p>
+          <h2>With love in our hearts<br><em>and blessings all around</em></h2>
+          <p class="parents-invite"> We invite you to celebrate the wedding of</p>
+          <p class="parents-names">Abhishek <span>&</span> Bhawna</p>
+          <div class="family-grid">
+            <div><span class="family-label">GROOM'S FAMILY</span><strong>Shriram Sharma</strong><small>& Vimala Sharma</small></div>
+            <div class="family-divider"></div>
+            <div><span class="family-label">BRIDE'S FAMILY</span><strong>Motilal Sharma</strong><small>& Sarita Sharma</small></div>
+          </div>
+          <p class="parents-note">Your presence and blessings will make our celebration even more special.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="countdown-section">
+      <div class="countdown-stage">
+        <img src="assets/countdown.jpg" alt="">
+        <div class="countdown-copy">
+          <div class="section-kicker">THE BIG DAY IS APPROACHING</div>
+          <h2>Counting down to<br><em>our forever</em></h2>
+          <p class="countdown-caption">Until the wedding celebrations begin</p>
+          <div class="countdown" id="countdown" aria-live="polite">
+            <div><strong id="days">---</strong><span>DAYS</span></div>
+            <div><strong id="hours">--</strong><span>HOURS</span></div>
+            <div><strong id="minutes">--</strong><span>MINUTES</span></div>
+            <div><strong id="seconds">--</strong><span>SECONDS</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="programme-page" id="celebration" aria-label="Wedding programme">
+      <div class="programme-stage">
+        <img src="assets/Programme.png" alt="Wedding programme">
+      </div>
+    </section>
+
+    <section class="address-page">
+      <div class="address-stage">
+        <video class="address-film" autoplay muted loop playsinline>
+          <source src="assets/Address.mp4" type="video/mp4">
+        </video>
+        <div class="address-copy">
+          <p class="address-kicker">Where we say “I do”</p>
+          <h2>Abhinandan<br><em>Marriage Garden</em></h2>
+          <p>Gudha Gorji, Jhunjhunu<br>Rajasthan, India</p>
+          <a class="gold-button" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Abhinandan+Marriage+Garden+Gudha+Gorji+Jhunjhunu+Rajasthan">Get directions <span>↗</span></a>
+        </div>
+      </div>
+    </section>
+
+
+  </main>
+
+  <footer class="closing-page">
+    <div class="closing-stage">
+      <img src="assets/nametemplate.jpeg" alt="">
+      <div class="closing-copy">
+        <p class="closing-kicker">With love and blessings</p>
+        <h2><span>Bhawna</span><span class="closing-heart">❤</span><span>Abhishek</span></h2>
+        <p class="closing-date">15 — 16 February 2027</p>
+        <p class="closing-thanks">We can't wait to celebrate with you.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js?v=27"></script>
+</body>
+</html>
