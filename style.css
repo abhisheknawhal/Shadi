@@ -146,7 +146,8 @@ h2 em { color: #c77995 !important; }
 ::selection { background: #f3d5df; color: #60394a; }
 
 /* Opening gate: Ganeshji video, then the invitation */
-body.gate-locked { overflow: hidden; }
+html.gate-locked,
+body.gate-locked { overflow: hidden; height: 100%; }
 .gate-intro {
   position: fixed;
   inset: 0;
@@ -154,9 +155,19 @@ body.gate-locked { overflow: hidden; }
   display: grid;
   place-items: center;
   background: #071614;
-  transition: opacity .8s ease, visibility .8s ease;
+  transition: opacity .45s ease;
 }
-.gate-intro.is-leaving { opacity: 0; visibility: hidden; pointer-events: none; }
+.gate-intro.is-leaving,
+.gate-intro.is-gone {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.gate-intro.is-leaving video,
+.gate-intro.is-gone video {
+  display: none !important;
+}
+.gate-intro.is-gone { display: none !important; }
 .gate-stage {
   position: relative;
   height: 100svh;

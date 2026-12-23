@@ -7,7 +7,13 @@
   if (!intro || !video || !openBtn) return;
 
   let opened = false;
+  let revealed = false;
+  let fallbackTimer = 0;
   video.muted = true;
+  video.playsInline = true;
+  video.setAttribute("playsinline", "");
+  video.setAttribute("webkit-playsinline", "");
+  document.documentElement.classList.add("gate-locked");
 
   const showClosedDoor = () => {
     if (opened) return;
@@ -16,9 +22,34 @@
   };
   video.addEventListener("loadedmetadata", showClosedDoor);
 
+  const videoDuration = () => {
+    const duration = video.duration;
+    return Number.isFinite(duration) && duration > 0 ? duration : 11;
+  };
+
+  const nearVideoEnd = () => {
+    const duration = video.duration;
+    if (!Number.isFinite(duration) || duration <= 0) return false;
+    return video.ended || video.currentTime >= duration - 0.25;
+  };
+
+  const clearGateVideo = () => {
+    try { video.pause(); } catch {}
+    video.style.display = "none";
+    try {
+      video.removeAttribute("src");
+      while (video.firstChild) video.removeChild(video.firstChild);
+      video.load();
+    } catch {}
+  };
+
   const revealSite = () => {
-    if (!document.body.classList.contains("gate-locked")) return;
+    if (revealed) return;
+    revealed = true;
+    window.clearTimeout(fallbackTimer);
+    document.documentElement.classList.remove("gate-locked");
     document.body.classList.remove("gate-locked");
+    clearGateVideo();
     intro.classList.add("is-leaving");
     intro.setAttribute("aria-hidden", "true");
     const heroFilm = document.querySelector(".hero-film");
@@ -30,8 +61,21 @@
       addressFilm.play().catch(() => {});
     }
     window.scrollTo(0, 0);
-    window.setTimeout(() => intro.remove(), 900);
+    window.setTimeout(() => {
+      intro.classList.add("is-gone");
+      intro.remove();
+    }, 500);
     window.setTimeout(startSlowScroll, 1400);
+  };
+
+  const finishGateVideo = () => {
+    if (!opened) return;
+    revealSite();
+  };
+
+  const armFallback = () => {
+    window.clearTimeout(fallbackTimer);
+    fallbackTimer = window.setTimeout(finishGateVideo, Math.ceil((videoDuration() + 1.25) * 1000));
   };
 
   const startSlowScroll = () => {
@@ -81,16 +125,33 @@
       video.currentTime = 0;
     } catch {}
     video.muted = true;
+    armFallback();
     try {
       await video.play();
+      armFallback();
     } catch {
       revealSite();
     }
   });
 
-  video.addEventListener("ended", revealSite);
+  intro.addEventListener("click", () => {
+    if (opened && nearVideoEnd()) finishGateVideo();
+  });
+
+  video.addEventListener("ended", finishGateVideo);
+  video.addEventListener("timeupdate", () => {
+    if (opened && nearVideoEnd()) finishGateVideo();
+  });
+  video.addEventListener("pause", () => {
+    if (opened && nearVideoEnd()) finishGateVideo();
+  });
   video.addEventListener("error", () => {
-    openBtn.querySelector(".gate-open-hint").textContent = "Tap to enter";
+    if (opened) {
+      revealSite();
+      return;
+    }
+    const hint = openBtn.querySelector(".gate-open-hint");
+    if (hint) hint.textContent = "Tap to enter";
     openBtn.addEventListener("click", revealSite, { once: true });
   });
 })();
