@@ -9,8 +9,12 @@
   let opened = false;
   let revealed = false;
   let fallbackTimer = 0;
+  let watchdogTimer = 0;
+  let openedAt = 0;
   video.muted = true;
+  video.defaultMuted = true;
   video.playsInline = true;
+  video.setAttribute("muted", "");
   video.setAttribute("playsinline", "");
   video.setAttribute("webkit-playsinline", "");
   document.documentElement.classList.add("gate-locked");
@@ -28,30 +32,46 @@
   };
 
   const nearVideoEnd = () => {
+    if (video.ended) return true;
     const duration = video.duration;
-    if (!Number.isFinite(duration) || duration <= 0) return false;
-    return video.ended || video.currentTime >= duration - 0.25;
+    if (Number.isFinite(duration) && duration > 0 && video.currentTime >= duration - 0.35) return true;
+    return opened && Date.now() - openedAt >= (videoDuration() + 0.8) * 1000;
   };
 
-  const clearGateVideo = () => {
-    try { video.pause(); } catch {}
-    video.style.display = "none";
-    try {
-      video.removeAttribute("src");
-      while (video.firstChild) video.removeChild(video.firstChild);
-      video.load();
-    } catch {}
+  const tearDownGate = () => {
+    const gateVideo = document.getElementById("gateVideo");
+    if (gateVideo) {
+      try { gateVideo.pause(); } catch {}
+      gateVideo.hidden = true;
+      gateVideo.style.display = "none";
+      try {
+        gateVideo.removeAttribute("src");
+        gateVideo.src = "";
+        while (gateVideo.firstChild) gateVideo.removeChild(gateVideo.firstChild);
+        gateVideo.load();
+      } catch {}
+      gateVideo.remove();
+    }
+    const gate = document.getElementById("gateIntro");
+    if (gate) {
+      gate.classList.add("is-gone");
+      gate.style.display = "none";
+      gate.setAttribute("aria-hidden", "true");
+      gate.remove();
+    }
+    document.documentElement.classList.remove("gate-locked");
+    document.body.classList.remove("gate-locked");
   };
 
   const revealSite = () => {
-    if (revealed) return;
+    if (revealed) {
+      tearDownGate();
+      return;
+    }
     revealed = true;
     window.clearTimeout(fallbackTimer);
-    document.documentElement.classList.remove("gate-locked");
-    document.body.classList.remove("gate-locked");
-    clearGateVideo();
-    intro.classList.add("is-leaving");
-    intro.setAttribute("aria-hidden", "true");
+    window.clearInterval(watchdogTimer);
+    tearDownGate();
     const heroFilm = document.querySelector(".hero-film");
     if (heroFilm && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       heroFilm.play().catch(() => {});
@@ -61,10 +81,8 @@
       addressFilm.play().catch(() => {});
     }
     window.scrollTo(0, 0);
-    window.setTimeout(() => {
-      intro.classList.add("is-gone");
-      intro.remove();
-    }, 500);
+    window.setTimeout(tearDownGate, 300);
+    window.setTimeout(tearDownGate, 1000);
     window.setTimeout(startSlowScroll, 1400);
   };
 
@@ -76,6 +94,14 @@
   const armFallback = () => {
     window.clearTimeout(fallbackTimer);
     fallbackTimer = window.setTimeout(finishGateVideo, Math.ceil((videoDuration() + 1.25) * 1000));
+  };
+
+  const startWatchdog = () => {
+    window.clearInterval(watchdogTimer);
+    watchdogTimer = window.setInterval(() => {
+      if (!opened) return;
+      if (revealed || nearVideoEnd()) revealSite();
+    }, 200);
   };
 
   const startSlowScroll = () => {
@@ -116,29 +142,33 @@
     requestAnimationFrame(step);
   };
 
-  openBtn.addEventListener("click", async () => {
+  openBtn.addEventListener("click", () => {
     if (opened) return;
     opened = true;
+    openedAt = Date.now();
     openBtn.remove();
     startSongFromTwenty();
+    video.muted = true;
     try {
       video.currentTime = 0;
     } catch {}
-    video.muted = true;
     armFallback();
-    try {
-      await video.play();
-      armFallback();
-    } catch {
-      revealSite();
+    startWatchdog();
+    const playAttempt = video.play();
+    if (playAttempt && typeof playAttempt.catch === "function") {
+      playAttempt.catch(() => revealSite());
     }
   });
 
-  intro.addEventListener("click", () => {
-    if (opened && nearVideoEnd()) finishGateVideo();
-  });
+  const tapThroughIfStuck = () => {
+    if (!opened) return;
+    if (nearVideoEnd() || (video.paused && Date.now() - openedAt > 1500)) finishGateVideo();
+  };
+  intro.addEventListener("click", tapThroughIfStuck);
+  intro.addEventListener("touchend", tapThroughIfStuck);
 
   video.addEventListener("ended", finishGateVideo);
+  video.addEventListener("webkitendfullscreen", finishGateVideo);
   video.addEventListener("timeupdate", () => {
     if (opened && nearVideoEnd()) finishGateVideo();
   });
