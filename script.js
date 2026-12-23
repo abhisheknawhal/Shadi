@@ -1,3 +1,40 @@
+const invitationFilms = [...document.querySelectorAll(".hero-film, .address-film")];
+let invitationFilmsStarted = false;
+
+function prepareInvitationFilm(film) {
+  film.muted = true;
+  film.defaultMuted = true;
+  film.loop = true;
+  film.playsInline = true;
+  film.controls = false;
+  film.setAttribute("muted", "");
+  film.setAttribute("playsinline", "");
+  film.setAttribute("webkit-playsinline", "");
+  film.setAttribute("loop", "");
+  film.removeAttribute("controls");
+}
+
+function playInvitationFilms() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  invitationFilmsStarted = true;
+  invitationFilms.forEach((film) => {
+    prepareInvitationFilm(film);
+    const attempt = film.play();
+    if (attempt && typeof attempt.catch === "function") attempt.catch(() => {});
+  });
+}
+
+invitationFilms.forEach((film) => {
+  prepareInvitationFilm(film);
+  film.addEventListener("pause", () => {
+    if (invitationFilmsStarted) playInvitationFilms();
+  });
+  film.addEventListener("ended", playInvitationFilms);
+});
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && invitationFilmsStarted) playInvitationFilms();
+});
+
 // The gate stays on the closed door until Open is tapped. That tap plays
 // Ganeshji from the first frame to the end, with the video's own audio off.
 (() => {
@@ -72,14 +109,7 @@
     window.clearTimeout(fallbackTimer);
     window.clearInterval(watchdogTimer);
     tearDownGate();
-    const heroFilm = document.querySelector(".hero-film");
-    if (heroFilm && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      heroFilm.play().catch(() => {});
-    }
-    const addressFilm = document.querySelector(".address-film");
-    if (addressFilm && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      addressFilm.play().catch(() => {});
-    }
+    playInvitationFilms();
     window.scrollTo(0, 0);
     window.setTimeout(tearDownGate, 300);
     window.setTimeout(tearDownGate, 1000);
@@ -148,6 +178,7 @@
     openedAt = Date.now();
     openBtn.remove();
     startSongFromTwenty();
+    playInvitationFilms();
     video.muted = true;
     try {
       video.currentTime = 0;

@@ -307,6 +307,21 @@ body.gate-locked {
   z-index: 0;
   pointer-events: none;
 }
+.hero-film::-webkit-media-controls,
+.hero-film::-webkit-media-controls-enclosure,
+.hero-film::-webkit-media-controls-panel,
+.hero-film::-webkit-media-controls-start-playback-button,
+.hero-film::-webkit-media-controls-overlay-play-button,
+.address-film::-webkit-media-controls,
+.address-film::-webkit-media-controls-enclosure,
+.address-film::-webkit-media-controls-panel,
+.address-film::-webkit-media-controls-start-playback-button,
+.address-film::-webkit-media-controls-overlay-play-button {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  -webkit-appearance: none;
+}
 .hero .top-nav {
   position: absolute;
   top: 0;
@@ -643,6 +658,7 @@ body.gate-locked {
   height: 100%;
   object-fit: cover;
   display: block;
+  pointer-events: none;
 }
 .address-copy {
   position: absolute;
